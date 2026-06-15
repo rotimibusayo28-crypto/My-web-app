@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sun-X - Charging the Future</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background-color: #F9FAFB;
+            color: #111827;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.3s ease;
+        }
+        
+        .view-section {
+            animation: fadeInView 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes fadeInView {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-dock-btn {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-dock-btn i {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .nav-dock-btn.bottom-nav-active {
+            color: #E11D48 !important;
+        }
+        .nav-dock-btn.bottom-nav-active i {
+            transform: translateY(-4px) scale(1.15);
+            color: #E11D48;
+        }
+        .nav-dock-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 16px;
+            height: 3px;
+            background-color: #E11D48;
+            border-radius: 99px;
+            transition: transform 0.3s ease;
+        }
+        .nav-dock-btn.bottom-nav-active::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .glow-red {
+            box-shadow: 0 0 12px rgba(225, 29, 72, 0.4);
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 12px rgba(225, 29, 72, 0.4); }
+            50% { box-shadow: 0 0 20px rgba(225, 29, 72, 0.7); }
+            100% { box-shadow: 0 0 12px rgba(225, 29, 72, 0.4); }
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <div id="view-auth" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-gray-900 to-black">
+        <div class="bg-white/95 backdrop-blur-md w-full max-w-sm p-6 rounded-3xl shadow-2xl border border-white/20">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-[#E11D48] rounded-2xl flex items-center justify-center text-white font-black italic text-3xl mx-auto mb-2 shadow-lg glow-red">S</div>
+                <h1 class="text-2xl font-black text-gray-900 tracking-tight">SUN-X ENERGY</h1>
+                <p class="text-xs text-gray-400 mt-0.5 font-medium tracking-wide">Premium Clean Energy Networks</p>
+            </div>
+
+            <div class="flex bg-gray-100 p-1.5 rounded-2xl mb-5 border border-gray-200">
+                <button type="button" id="toggle-login-btn" onclick="switchAuthMode('login')" class="w-1/2 text-center py-2.5 text-xs font-black rounded-xl bg-[#E11D48] text-white shadow-md transition-all duration-300">Log In</button>
+                <button type="button" id="toggle-signup-btn" onclick="switchAuthMode('signup')" class="w-1/2 text-center py-2.5 text-xs font-bold text-gray-500 rounded-xl transition-all duration-300">Sign Up</button>
+            </div>
+            
+            <form onsubmit="handleAuthenticationGateway(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Phone Account / Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="auth-phone" required class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-3 text-sm font-mono focus:outline-none focus:border-[#E11D48]" placeholder=" username or phone number">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Security Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 absolute left-3 top-3 text-gray-400"></i>
+                        <input type="password" id="auth-pass" required class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-10 pr-3 text-sm focus:outline-none focus:border-[#E11D48]" placeholder="••••••••">
+                    </div>
+                </div>
+                
+                <button type="submit" id="auth-submit-action-btn" class="w-full bg-[#E11D48] hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl text-xs tracking-wider uppercase shadow-lg transition mt-2">
+                    login
+                </button>
+            </form>
+            <p id="auth-notice-text" class="text-center text-[10px] text-gray-400 font-medium mt-4">Input credentials to log straight into your profile terminal dashboard node.</p>
+        </div>
+    </div>
+
+    <div id="view-admin" class="hidden min-h-screen bg-slate-950 text-slate-100 p-4 pb-28">
+        <div class="max-w-md mx-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-900 pb-3">
+                <div>
+                    <span class="bg-[#E11D48] text-white text-[9px] font-mono uppercase px-2 py-0.5 rounded font-bold tracking-widest">Control Room Portal</span>
+                    <h1 class="text-lg font-black tracking-tight text-white mt-1">Sun-X System Operations Panel</h1>
+                </div>
+                <button onclick="logoutSession()" class="bg-slate-900 hover:bg-red-950 text-slate-300 p-2.5 rounded-xl transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl shadow-xl">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Total User Base</span>
+                    <div class="text-2xl font-black text-white mt-0.5" id="admin-stat-users">0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl shadow-xl">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Central System Wealth</span>
+                    <div class="text-2xl font-black text-rose-500 mt-0.5" id="admin-total-balance">&#8358;0.00</div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="ticket" class="w-4 h-4 text-emerald-400"></i> Generate Deposit Cash Code
+                </h3>
+                <div class="space-y-2 text-slate-900">
+                    <input type="number" id="admin-code-value" placeholder="Cash Code Worth Amount (e.g. 3000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-rose-500">
+                    <button onclick="adminGenerateCashCode()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wide transition">
+                        Mint Secure Code Parameters
+                    </button>
+                </div>
+                <div id="admin-active-codes-log" class="space-y-1 max-h-32 overflow-y-auto custom-scroll text-[11px] font-mono text-slate-400 pt-1"></div>
+            </div>
+
+            <div class="bg-slate-900 border-2 border-dashed border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <i data-lucide="clock" class="w-4 h-4"></i> Pending Deposits Awaiting Approval
+                </h3>
+                <div id="admin-pending-deposit-list" class="space-y-2 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <i data-lucide="sliders" class="w-4 h-4 text-rose-400"></i> Manual User Balance Overrider
+                </h3>
+                <div class="space-y-2 text-slate-900">
+                    <input type="text" id="admin-target-phone" placeholder="Target Account Number" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-rose-500">
+                    <input type="number" id="admin-adjust-amount" placeholder="Amount To Add / Deduct (e.g. 5000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-mono focus:outline-none focus:border-rose-500">
+                    <button onclick="adminAdjustBalance()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wide transition">
+                        Apply Ledger Adjustment Override
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pl-1">Monitored Cloud Accounts Node Array</h3>
+                <div id="admin-user-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app-shell" class="hidden">
+        
+        <div id="view-home" class="view-section space-y-4">
+            <div class="bg-gradient-to-r from-gray-900 via-rose-950 to-black text-white px-4 pt-6 pb-12 rounded-b-[2.5rem] shadow-xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4 relative z-10">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-[#E11D48] rounded-xl flex items-center justify-center font-black italic text-sm text-white">S</div>
+                        <span class="font-black text-base tracking-widest text-white">sun-X</span>
+                    </div>
+                    <span class="text-[9px] uppercase font-bold tracking-widest bg-rose-50/20 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full backdrop-blur-md">Active Simulation Node</span>
+                </div>
+                <p class="text-xs font-medium text-gray-300 max-w-sm leading-relaxed relative z-10">Accelerating sustainable power micro-allocations. Connect to premium high-yield clean energy arrays nationwide.</p>
+            </div>
+
+            <div class="mx-4 -mt-10 bg-white rounded-2xl p-4 shadow-xl border border-gray-100 flex items-center justify-between relative z-20">
+                <div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Wallet Available Balance</span>
+                    <div class="text-2xl font-black text-gray-900 mt-0.5 flex items-baseline gap-0.5">&#8358;<span id="home-balance-field" class="font-mono">0.00</span></div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openActionModal('withdraw')" class="bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold px-4 py-2 rounded-xl text-xs border border-gray-200">Withdraw</button>
+                    <button onclick="openActionModal('deposit')" class="bg-[#E11D48] hover:bg-rose-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow-md shadow-rose-600/20">Deposit</button>
+                </div>
+            </div>
+
+            <div class="px-4 space-y-3" id="products-catalog-list"></div>
+        </div>
+
+        <div id="view-income" class="view-section hidden">
+            <div class="bg-white px-4 py-3.5 border-b border-gray-100 text-center font-black text-sm text-gray-900 tracking-tight">Active Hardware Contracts</div>
+            <div class="p-8 text-center text-xs text-gray-400 mt-16 max-w-sm mx-auto">
+                <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center text-gray-300 mx-auto mb-3"><i data-lucide="layers" class="w-8 h-8 stroke-1"></i></div>
+                No localized production nodes are connected to this user account profile. Allocate funds inside the main hub catalog to stream revenue metrics.
+            </div>
+        </div>
+
+        <div id="view-news" class="view-section hidden space-y-4">
+            <div class="bg-white border-b border-gray-100 sticky top-0 z-30 shadow-sm">
+                <div class="text-center font-black text-sm py-3.5 text-gray-900 tracking-tight">Platform News & Proofs Feed</div>
+            </div>
+
+            <div class="mx-4 bg-white border border-gray-100 p-4 rounded-2xl shadow-sm space-y-3">
+                <h4 class="text-xs font-black uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                    <i data-lucide="upload-cloud" class="w-4 h-4 text-rose-500"></i> Share Your Withdrawal Testimony
+                </h4>
+                <form onsubmit="handleUserProofSubmit(event)" class="space-y-2">
+                    <input type="number" id="proof-amount-input" required class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none" placeholder="Amount Cashout Received (NGN)">
+                    <textarea id="proof-text-input" required class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none h-16 resize-none" placeholder="Write a brief custom comment..."></textarea>
+                    
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="w-1/2 bg-gray-100 text-gray-600 font-bold p-2.5 rounded-xl text-center text-[10px] uppercase tracking-wide cursor-pointer hover:bg-gray-200">
+                            <span id="proof-file-label">Select Receipt Shot</span>
+                            <input type="file" id="proof-file-input" accept="image/*" class="hidden" onchange="document.getElementById('proof-file-label').innerText = 'Image Attached'">
+                        </label>
+                        <button type="submit" class="w-1/2 bg-[#E11D48] text-white font-black p-2.5 rounded-xl text-[10px] uppercase tracking-wide shadow-sm">Publish Post</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="px-4 space-y-2.5" id="proof-gallery-feed-container"></div>
+        </div>
+
+        <div id="view-team" class="view-section hidden space-y-4">
+            <div class="bg-gradient-to-br from-gray-900 via-rose-950 to-black text-white p-5 pb-6 space-y-4 rounded-b-[2rem] shadow-lg">
+                <p class="text-xs font-medium leading-relaxed text-gray-300">Invite structural network connections. Receive automated <span class="text-rose-400 font-bold">Cashback Commissions</span> whenever your cluster links purchase nodes.</p>
+                
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1.5 backdrop-blur-sm">
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-rose-400 block">Personalized Invitation Link</span>
+                    <div class="flex items-center gap-2 bg-black/30 rounded-lg p-2 border border-white/5">
+                        <span class="text-xs font-mono truncate text-gray-300 w-full reference-link-field" id="team-referral-link-string">https://sun-x.power/sign/u?invite_code=000000</span>
+                        <button onclick="copyReferralLinkString()" class="bg-[#E11D48] hover:bg-rose-700 text-white font-bold text-[10px] px-3.5 py-1.5 rounded-md shrink-0">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 space-y-2.5">
+                <div class="bg-white rounded-2xl p-4 flex items-center justify-between border border-gray-100 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-rose-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-sm">20% <span class="block text-[8px] font-normal uppercase text-rose-100">Tier 1</span></div>
+                        <div><div class="text-xs font-bold text-gray-800">Primary Connections</div><div class="text-[10px] text-gray-400">Direct referral payout</div></div>
+                    </div>
+                    <div class="text-right font-mono font-bold text-xs text-gray-900">0 Acc <span class="block text-rose-500 font-black">&#8358;0.00</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-me" class="view-section hidden space-y-4">
+            <div class="bg-gradient-to-r from-gray-900 via-rose-950 to-black text-white pt-6 pb-14 px-4 relative flex items-center gap-4 shadow-xl">
+                <div class="w-14 h-14 bg-gradient-to-tr from-rose-600 to-red-500 rounded-2xl border border-white/20 flex items-center justify-center font-black italic text-2xl shadow-lg shrink-0">S</div>
+                <div class="w-full truncate">
+                    <h2 class="text-base font-black tracking-wider font-mono" id="profile-phone-display">09000000000</h2>
+                    <div class="text-[11px] text-gray-300 mt-0.5">Invitation code: <span class="text-rose-400 font-bold font-mono" id="profile-code-display">000000</span></div>
+                </div>
+            </div>
+
+            <div class="mx-4 -mt-10 bg-white rounded-2xl p-4 shadow-xl border border-gray-100 flex items-center justify-between relative z-20">
+                <div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Total Available Capital</span>
+                    <div class="text-2xl font-black text-gray-900 mt-0.5 flex items-baseline gap-0.5">&#8358;<span id="profile-balance-field" class="font-mono">0.00</span></div>
+                </div>
+                <button onclick="openActionModal('withdraw')" class="bg-gradient-to-r from-rose-500 to-red-600 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md flex items-center gap-1">Cash Out <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+
+            <div class="px-4">
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 grid grid-cols-2 gap-4 text-center shadow-sm">
+                    <button onclick="logoutSession()" class="col-span-2 bg-rose-50 border border-rose-100 rounded-xl flex items-center justify-center gap-2 text-[#E11D48] py-3 font-black text-xs uppercase tracking-wider">
+                        <i data-lucide="power" class="w-4 h-4"></i> Disconnect Session
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200/60 px-2 py-3 flex justify-around items-center text-gray-400 text-[9px] font-black uppercase tracking-wider z-40 rounded-t-3xl">
+            <button onclick="navigateToTab('view-home', this)" class="nav-dock-btn flex flex-col items-center gap-1 w-14 bottom-nav-active"><i data-lucide="layout-grid" class="w-5 h-5"></i><span>Home</span></button>
+            <button onclick="navigateToTab('view-income', this)" class="nav-dock-btn flex flex-col items-center gap-1 w-14"><i data-lucide="cpu" class="w-5 h-5"></i><span>Income</span></button>
+            <button onclick="navigateToTab('view-news', this)" class="nav-dock-btn flex flex-col items-center gap-1 w-14 relative"><span class="absolute top-0 right-3 bg-[#E11D48] w-2 h-2 rounded-full border border-white animate-ping"></span><i data-lucide="file-text" class="w-5 h-5"></i><span>News</span></button>
+            <button onclick="navigateToTab('view-team', this)" class="nav-dock-btn flex flex-col items-center gap-1 w-14"><i data-lucide="git-fork" class="w-5 h-5"></i><span>Team</span></button>
+            <button onclick="navigateToTab('view-me', this)" class="nav-dock-btn flex flex-col items-center gap-1 w-14"><i data-lucide="user-cog" class="w-5 h-5"></i><span>Me</span></button>
+        </div>
+    </div>
+
+    <div id="app-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 border border-gray-100 shadow-2xl relative">
+            <button onclick="closeAppModal()" class="absolute top-4 right-4 text-gray-400 bg-gray-50 p-1 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <h3 id="modal-title" class="text-base font-black text-gray-900 mb-1 tracking-tight"></h3>
+            <p id="modal-desc" class="text-xs text-gray-400 mb-4 font-medium"></p>
+
+            <div id="modal-deposit-content" class="hidden space-y-4">
+                <div class="bg-gray-100 p-2.5 rounded-xl border border-gray-200 space-y-1.5">
+                    <span class="text-[9px] font-black text-gray-500 uppercase tracking-wider block">Redeem Cash Code</span>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="deposit-redeem-code-input" class="w-full bg-white border border-gray-200 rounded-lg py-1.5 px-2.5 text-xs font-mono focus:outline-none" placeholder="Paste generated code parameters">
+                        <button onclick="handleRedeemCashCodeAction()" class="bg-emerald-600 text-white font-bold text-[10px] px-3 rounded-lg uppercase tracking-wider shrink-0">Claim</button>
+                    </div>
+                </div>
+
+                <div class="bg-rose-50 border border-rose-100 p-3.5 rounded-2xl space-y-2">
+                    <span class="text-[9px] font-black text-[#E11D48] uppercase tracking-widest block">Official Payment Destination Channel</span>
+                    <div class="bg-white border border-rose-50 rounded-xl p-3 text-xs space-y-1 font-mono text-gray-700 relative">
+                        <div>Bank: <span class="font-black text-gray-900">OPay Digital Bank</span></div>
+                        <div>Account: <span class="font-black text-rose-600 select-all tracking-wider text-sm">9018986056</span></div>
+                        <div>Name: <span class="font-black text-gray-900">Sun-X Fund Company</span></div>
+                    </div>
+                </div>
+                <form onsubmit="handleManualDepositSubmit(event)" class="space-y-3">
+                    <input type="number" id="deposit-amount-input" required min="100" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-sm font-mono focus:outline-none" placeholder="Enter exact amount sent (NGN)">
+                    <input type="text" id="deposit-sender-name" required class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none" placeholder="Your Bank Account Sender Title">
+                    <button type="submit" class="w-full bg-[#E11D48] text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider shadow-md">Submit Deposit Receipt Ticket</button>
+                </form>
+            </div>
+
+            <div id="modal-withdraw-content" class="hidden">
+                <form onsubmit="handleWithdrawalRequest(event)" class="space-y-3">
+                    <input type="number" id="withdraw-amount-input" required class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-sm font-mono focus:outline-none" placeholder="Amount to withdraw (NGN)">
+                    
+                    <div class="space-y-1">
+                        <label class="block text-[9px] font-black text-gray-400 uppercase tracking-wider">Settlement Institution Destination</label>
+                        <input type="text" id="bank-search-filter" oninput="filterBankSelectorOptions()" class="w-full bg-gray-50 border border-gray-200 rounded-t-xl py-1.5 px-3 text-xs focus:outline-none" placeholder="🔍 Type to filter 100+ banks...">
+                        <select id="withdraw-bank-select" onchange="runAutoVerificationSequence()" class="w-full bg-gray-50 border-t-0 border-gray-200 rounded-b-xl py-2 px-3 text-xs font-medium focus:outline-none max-h-32">
+                            <option value="">-- Choose Settlement Node --</option>
+                        </select>
+                    </div>
+
+                    <input type="text" id="withdraw-account-input" maxlength="10" oninput="runAutoVerificationSequence()" placeholder="10-digit account destination number" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-xs font-mono focus:outline-none">
+                    
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex items-center justify-between text-xs min-h-[44px]">
+                        <span class="text-gray-400 text-[9px] font-bold uppercase tracking-wider">Resolved Identity:</span>
+                        <span id="withdraw-verified-name" class="font-black text-gray-400 italic">Awaiting parameters...</span>
+                    </div>
+                    <button type="submit" class="w-full bg-[#E11D48] text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider shadow-md">Submit Payout Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NIGERIAN_BANKS_ARRAY = [
+            "9PSB", "Access Bank", "Carbon", "Ecobank Nigeria", "Fidelity Bank", "First Bank of Nigeria", "First City Monument Bank (FCMB)", "Globus Bank", "Guaranty Trust Bank (GTBank)", "Jaiz Bank", "Keystone Bank", "Kuda Microfinance Bank", "Lotus Bank", "Moniepoint Microfinance Bank", "Opay Digital Bank (Omni)", "Palmpay Limited", "PremiumTrust Bank", "Providus Bank", "Stanbic IBTC Bank", "Sterling Bank", "Suntrust Bank", "TAJ Bank", "Union Bank of Nigeria", "United Bank for Africa (UBA)", "Unity Bank", "Wema Bank", "Zenith Bank"
+        ];
+
+        const PRODUCTS_DATASET = [
+            { id: "v0", title: "SUN-X Lite Starter Module", cycle: 6, daily: 1000, total: 6000, price: 3000 },
+            { id: "v1", title: "SUN-X Superlight V1", cycle: 10, daily: 11976, total: 119760, price: 30000 },
+            { id: "v2", title: "SUN-X Superlight V2", cycle: 10, daily: 117000, total: 1170000, price: 153000 },
+            { id: "v3", title: "SUN-X Superlight V3", cycle: 10, daily: 225576, total: 2255760, price: 256000 },
+            { id: "v4", title: "SUN-X Superlight V4", cycle: 10, daily: 375000, total: 3750000, price: 400000 }
+        ];
+
+        let PROOFS_DATASET = [
+            { phone: "+234803****112", amount: "150,000", text: "Fast payment to my OPay wallet today! SUN-X is rocking.", date: "2026-06-12", img: "" },
+            { phone: "+234905****882", amount: "320,000", text: "V2 dividend processed successfully.", date: "2026-06-14", img: "" }
+        ];
+
+        let globalDatabaseUsers = [
+            { phone: "admin", pass: "admin123", balance: 5000000.00, inviteCode: "100000", isSystemAdmin: true },
+            { phone: "09072088859", pass: "password90", balance: 1000, inviteCode: "6778006", isSystemAdmin: false }
+        ];
+
+        let globalPendingDeposits = [];
+        let globalCashCodes = [];
+        let sessionUser = null;
+        let authFormMode = "login";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const cachedDb = localStorage.getItem("Sun-x_secure_db");
+            if (cachedDb) {
+                globalDatabaseUsers = JSON.parse(cachedDb);
+            }
+            
+            // SECURITY ANCHOR: Ensure the Master admin profile always exists inside arrays regardless of state resets
+            if (!globalDatabaseUsers.some(u => u.phone === "admin")) {
+                globalDatabaseUsers.unshift({ phone: "admin", pass: "admin123", balance: 5000000.00, inviteCode: "100000", isSystemAdmin: true });
+                saveDatabaseToLocalStorage();
+            }
+
+            const cachedDeposits = localStorage.getItem("Sun-x_pending_deposits");
+            if (cachedDeposits) globalPendingDeposits = JSON.parse(cachedDeposits);
+
+            const cachedCodes = localStorage.getItem("Sun-x_cash_codes");
+            if (cachedCodes) globalCashCodes = JSON.parse(cachedCodes);
+
+            const cachedProofs = localStorage.getItem("Sun-x_user_proofs");
+            if (cachedProofs) PROOFS_DATASET = JSON.parse(cachedProofs);
+
+            const ongoingSessionToken = sessionStorage.getItem("sun-x_runtime_token");
+            if (ongoingSessionToken) {
+                const targetSavedUser = JSON.parse(ongoingSessionToken);
+                const matchedPointer = globalDatabaseUsers.find(u => u.phone === targetSavedUser.phone);
+                if (matchedPointer) {
+                    sessionUser = matchedPointer;
+                    if (sessionUser.isSystemAdmin) bootstrapAdminDashboard();
+                    else bootstrapAppShellEnvironment();
+                }
+            }
+            
+            initializeBankDropdownOptions();
+            buildProductCatalogInterface();
+            buildProofGalleryInterface();
+            lucide.createIcons();
+        });
+
+        function saveDatabaseToLocalStorage() {
+            localStorage.setItem("Sun-x_secure_db", JSON.stringify(globalDatabaseUsers));
+        }
+
+        function saveDepositsToLocalStorage() {
+            localStorage.setItem("Sun-x_pending_deposits", JSON.stringify(globalPendingDeposits));
+        }
+
+        function saveCashCodesToLocalStorage() {
+            localStorage.setItem("Sun-x_cash_codes", JSON.stringify(globalCashCodes));
+        }
+
+        function initializeBankDropdownOptions() {
+            const selectMenu = document.getElementById("withdraw-bank-select");
+            selectMenu.innerHTML = `<option value="">-- Choose Settlement Bank --</option>`;
+            NIGERIAN_BANKS_ARRAY.forEach(bankName => {
+                const node = document.createElement("option");
+                node.value = bankName;
+                node.innerText = bankName;
+                selectMenu.appendChild(node);
+            });
+        }
+
+        function filterBankSelectorOptions() {
+            const query = document.getElementById("bank-search-filter").value.toLowerCase().trim();
+            const selectMenu = document.getElementById("withdraw-bank-select");
+            selectMenu.innerHTML = `<option value="">-- --</option>`;
+            NIGERIAN_BANKS_ARRAY.forEach(bankName => {
+                if (bankName.toLowerCase().includes(query)) {
+                    const node = document.createElement("option");
+                    node.value = bankName;
+                    node.innerText = bankName;
+                    selectMenu.appendChild(node);
+                }
+            });
+        }
+
+        function switchAuthMode(mode) {
+            authFormMode = mode;
+            const loginBtn = document.getElementById("toggle-login-btn");
+            const signupBtn = document.getElementById("toggle-signup-btn");
+            const submitBtn = document.getElementById("auth-submit-action-btn");
+            const noticeText = document.getElementById("auth-notice-text");
+
+            if(mode === 'login') {
+                loginBtn.className = "w-1/2 text-center py-2.5 text-xs font-black rounded-xl bg-[#E11D48] text-white shadow-md transition-all";
+                signupBtn.className = "w-1/2 text-center py-2.5 text-xs font-bold text-gray-500 rounded-xl transition-all";
+                submitBtn.innerText = "login";
+                noticeText.innerText = "Input credentials to log straight into your profile terminal dashboard node.";
+            } else {
+                signupBtn.className = "w-1/2 text-center py-2.5 text-xs font-black rounded-xl bg-[#E11D48] text-white shadow-md transition-all";
+                loginBtn.className = "w-1/2 text-center py-2.5 text-xs font-bold text-gray-500 rounded-xl transition-all";
+                submitBtn.innerText = "signup";
+                noticeText.innerText = "✨ Signup and enjoy your day.";
+            }
+        }
+
+        function handleAuthenticationGateway(event) {
+            event.preventDefault();
+            const phone = document.getElementById("auth-phone").value.trim();
+            const pass = document.getElementById("auth-pass").value.trim();
+
+            // FIXED MASTER LOGIN ENGINE BYPASS RULE
+            if (phone === "admin" && pass === "admin123") {
+                let adminAcc = globalDatabaseUsers.find(u => u.phone === "admin");
+                if(!adminAcc) {
+                    adminAcc = { phone: "admin", pass: "admin123", balance: 5000000.00, inviteCode: "100000", isSystemAdmin: true };
+                    globalDatabaseUsers.unshift(adminAcc);
+                    saveDatabaseToLocalStorage();
+                }
+                sessionUser = adminAcc;
+                sessionStorage.setItem("sun-x_runtime_token", JSON.stringify(sessionUser));
+                bootstrapAdminDashboard();
+                return;
+            }
+
+            let targetRecord = globalDatabaseUsers.find(u => u.phone === phone);
+
+            if (authFormMode === "login") {
+                if (!targetRecord || targetRecord.pass !== pass) {
+                    alert("Security mismatch: Credentials rejected.");
+                    return;
+                }
+                sessionUser = targetRecord;
+                sessionStorage.setItem("sun-x_runtime_token", JSON.stringify(sessionUser));
+                
+                if (sessionUser.isSystemAdmin) bootstrapAdminDashboard();
+                else bootstrapAppShellEnvironment();
+            } else {
+                if (targetRecord) {
+                    alert("Collision Exception: Account already exists.");
+                    return;
+                }
+
+                const setupAccount = {
+                    phone: phone,
+                    pass: pass,
+                    inviteCode: Math.floor(100000 + Math.random() * 900000).toString(),
+                    balance: 1000, // INSTANT 1000 NAIRA NAIRA WELCOME BONUS INJECTION
+                    isSystemAdmin: false
+                };
+
+                globalDatabaseUsers.push(setupAccount);
+                saveDatabaseToLocalStorage();
+                
+                sessionUser = setupAccount;
+                sessionStorage.setItem("sun-x_runtime_token", JSON.stringify(sessionUser));
+                bootstrapAppShellEnvironment();
+            }
+        }
+
+        function bootstrapAppShellEnvironment() {
+            document.getElementById("view-auth").classList.add("hidden");
+            document.getElementById("view-admin").classList.add("hidden");
+            document.getElementById("main-app-shell").classList.remove("hidden");
+            document.getElementById("team-referral-link-string").innerText = `https://sun-x.power/sign/u?invite_code=${sessionUser.inviteCode}`;
+            syncPlatformUIFields();
+        }
+
+        function bootstrapAdminDashboard() {
+            document.getElementById("view-auth").classList.add("hidden");
+            document.getElementById("main-app-shell").classList.add("hidden");
+            document.getElementById("view-admin").classList.remove("hidden");
+            renderAdminUserManagementConsole();
+            renderAdminPendingDepositQueue();
+            renderAdminActiveCashCodes();
+        }
+
+        function buildProductCatalogInterface() {
+            const wrapper = document.getElementById("products-catalog-list");
+            wrapper.innerHTML = "";
+
+            PRODUCTS_DATASET.forEach(p => {
+                const frame = document.createElement("div");
+                frame.className = "bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3";
+                frame.innerHTML = `
+                    <div class="flex gap-3">
+                        <div class="w-14 h-14 bg-rose-50 rounded-xl shrink-0 border border-rose-100 flex items-center justify-center text-[#E11D48]">
+                            <i data-lucide="zap" class="w-6 h-6 fill-rose-500"></i>
+                        </div>
+                        <div class="w-full">
+                            <h4 class="font-black text-gray-900 text-sm tracking-tight">${p.title}</h4>
+                            <div class="flex gap-4 text-[11px] text-gray-400 font-medium mt-0.5">
+                                <div>Cycle(Days): <span class="text-amber-500 font-bold">${p.cycle}</span></div>
+                                <div>Available: <span class="text-gray-500 font-medium">1/1</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 bg-amber-50 border border-amber-100 rounded-xl p-2.5 text-center">
+                        <div>
+                            <span class="text-[11px] font-bold text-gray-500 block mb-1">Daily Income(&#8358;)</span>
+                            <div class="text-base font-black text-amber-500 font-sans">${p.daily.toLocaleString()}</div>
+                        </div>
+                        <div class="border-l border-amber-200">
+                            <span class="text-[11px] font-bold text-gray-500 block mb-1">Total Income(&#8358;)</span>
+                            <div class="text-base font-black text-amber-500 font-sans">${p.total.toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <div class="text-sm font-bold text-gray-800">
+                            Price(&#8358;) <span class="text-rose-600 text-base font-black font-sans">${p.price.toLocaleString()}</span>
+                        </div>
+                        <button onclick="executeInvestmentOrder('${p.title}', ${p.price})" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs px-6 py-2.5 rounded-full shadow-md uppercase tracking-wider transition">Invest</button>
+                    </div>
+                `;
+                wrapper.appendChild(frame);
+            });
+            lucide.createIcons();
+        }
+
+        function buildProofGalleryInterface() {
+            const feed = document.getElementById("proof-gallery-feed-container");
+            feed.innerHTML = "";
+
+            PROOFS_DATASET.slice().reverse().forEach(p => {
+                const element = document.createElement("div");
+                element.className = "bg-white rounded-2xl p-3.5 border border-gray-100 flex flex-col gap-3 shadow-sm";
+                
+                let optionalImageTag = p.img ? `<div class="w-full max-h-48 overflow-hidden rounded-xl bg-gray-50 flex items-center justify-center"><img src="${p.img}" class="w-full h-auto object-cover"></div>` : '';
+                
+                element.innerHTML = `
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-1.5 text-xs">
+                                <span class="font-mono text-gray-900 font-bold">${p.phone}</span>
+                                <span class="font-black text-emerald-600 font-mono bg-emerald-50 px-2 py-0.5 rounded-md">+&#8358;${p.amount}</span>
+                            </div>
+                            <div class="text-[10px] text-gray-400 font-mono font-medium">${p.date}</div>
+                            <p class="text-xs font-medium text-gray-600 pt-0.5 leading-normal">${p.text}</p>
+                        </div>
+                        <div class="w-12 h-14 bg-rose-50/50 border border-rose-100/40 rounded-xl flex flex-col items-center justify-center shrink-0 text-[#E11D48]">
+                            <i data-lucide="receipt" class="w-5 h-5 stroke-1"></i>
+                        </div>
+                    </div>
+                    ${optionalImageTag}
+                `;
+                feed.appendChild(element);
+            });
+            lucide.createIcons();
+        }
+
+        function handleUserProofSubmit(event) {
+            event.preventDefault();
+            const amountInput = document.getElementById("proof-amount-input").value.trim();
+            const textInput = document.getElementById("proof-text-input").value.trim();
+            const fileInput = document.getElementById("proof-file-input");
+
+            if(!amountInput || !textInput) return;
+
+            const makeProofItem = (base64Img = "") => {
+                let blurredPhone = sessionUser.phone.slice(0, 4) + "****" + sessionUser.phone.slice(-3);
+                const newProof = {
+                    phone: blurredPhone,
+                    amount: parseFloat(amountInput).toLocaleString(),
+                    text: textInput,
+                    date: new Date().toISOString().split('T')[0],
+                    img: base64Img
+                };
+                PROOFS_DATASET.push(newProof);
+                localStorage.setItem("Sun-x_user_proofs", JSON.stringify(PROOFS_DATASET));
+                buildProofGalleryInterface();
+                
+                document.getElementById("proof-amount-input").value = "";
+                document.getElementById("proof-text-input").value = "";
+                document.getElementById("proof-file-input").value = "";
+                document.getElementById("proof-file-label").innerText = "Select Receipt Shot";
+                alert("Testimony uploaded successfully.");
+            };
+
+            if(fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    makeProofItem(e.target.result);
+                }
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                makeProofItem("");
+            }
+        }
+
+        function renderAdminUserManagementConsole() {
+            const users = globalDatabaseUsers.filter(u => !u.isSystemAdmin);
+            document.getElementById("admin-stat-users").innerText = users.length;
+
+            const summation = users.reduce((acc, obj) => acc + obj.balance, 0);
+            document.getElementById("admin-total-balance").innerHTML = "&#8358;" + summation.toLocaleString(undefined, {minimumFractionDigits: 2});
+
+            const target = document.getElementById("admin-user-list");
+            target.innerHTML = "";
+
+            users.forEach(u => {
+                const layout = document.createElement("div");
+                layout.className = "bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs";
+                layout.innerHTML = `
+                    <div>
+                        <div class="font-mono text-white font-bold">${u.phone}</div>
+                        <div class="text-[10px] text-slate-500">Code: ${u.inviteCode} | Pass: ${u.pass}</div>
+                    </div>
+                    <div class="text-rose-500 font-black font-mono">&#8358;${u.balance.toFixed(2)}</div>
+                `;
+                target.appendChild(layout);
+            });
+        }
+
+        function renderAdminPendingDepositQueue() {
+            const listContainer = document.getElementById("admin-pending-deposit-list");
+            listContainer.innerHTML = "";
+
+            if (globalPendingDeposits.length === 0) {
+                listContainer.innerHTML = `<div class="text-slate-500 text-center py-4 font-medium text-xs">No pending deposit confirmation requests.</div>`;
+                return;
+            }
+
+            globalPendingDeposits.forEach((ticket, idx) => {
+                const block = document.createElement("div");
+                block.className = "bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between text-xs";
+                block.innerHTML = `
+                    <div>
+                        <span class="text-[9px] bg-amber-500 text-slate-950 font-bold font-mono px-1.5 py-0.5 rounded uppercase">Pending Approval</span>
+                        <div class="font-mono text-white font-bold mt-1">User: ${ticket.userPhone}</div>
+                        <div class="text-[10px] text-slate-400">Sender: ${ticket.senderName}</div>
+                        <div class="text-emerald-400 font-mono font-black mt-0.5">Value: &#8358;${ticket.amount.toLocaleString()}</div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <button onclick="processDepositTicketAction(${idx}, 'approve')" class="bg-emerald-600 text-white font-bold px-3 py-1 rounded text-[10px] uppercase tracking-wider transition">Approve</button>
+                        <button onclick="processDepositTicketAction(${idx}, 'decline')" class="bg-rose-600 text-white font-bold px-3 py-1 rounded text-[10px] uppercase tracking-wider transition">Reject</button>
+                    </div>
+                `;
+                listContainer.appendChild(block);
+            });
+        }
+
+        function adminGenerateCashCode() {
+            const amountInput = document.getElementById("admin-code-value").value.trim();
+            if(!amountInput || isNaN(amountInput) || parseFloat(amountInput) <= 0) return alert("Enter valid magnitude.");
+
+            const mintedCode = "SUN-X-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Math.floor(10 + Math.random() * 89);
+            const itemCode = { code: mintedCode, amount: parseFloat(amountInput) };
+            
+            globalCashCodes.push(itemCode);
+            saveCashCodesToLocalStorage();
+            renderAdminActiveCashCodes();
+            document.getElementById("admin-code-value").value = "";
+            alert(`Generated New Cash Code: ${mintedCode}`);
+        }
+
+        function renderAdminActiveCashCodes() {
+            const container = document.getElementById("admin-active-codes-log");
+            container.innerHTML = "";
+            if(globalCashCodes.length === 0) {
+                container.innerText = "No unused voucher codes available.";
+                return;
+            }
+            globalCashCodes.forEach(c => {
+                const element = document.createElement("div");
+                element.className = "flex justify-between border-b border-slate-900 py-1 text-xs";
+                element.innerHTML = `<span class="text-emerald-400 select-all font-mono">${c.code}</span> <span class="text-white font-mono">&#8358;${c.amount}</span>`;
+                container.appendChild(element);
+            });
+        }
+
+        function handleRedeemCashCodeAction() {
+            const typedVal = document.getElementById("deposit-redeem-code-input").value.trim();
+            if(!typedVal) return;
+
+            const indexCode = globalCashCodes.findIndex(c => c.code === typedVal);
+            if(indexCode === -1) return alert("Error: Invalid voucher code string passed.");
+
+            const codeObj = globalCashCodes[indexCode];
+            let targetUser = globalDatabaseUsers.find(u => u.phone === sessionUser.phone);
+            
+            if(targetUser) {
+                targetUser.balance += codeObj.amount;
+                sessionUser.balance = targetUser.balance;
+                saveDatabaseToLocalStorage();
+                
+                globalCashCodes.splice(indexCode, 1);
+                saveCashCodesToLocalStorage();
+                
+                syncPlatformUIFields();
+                document.getElementById("deposit-redeem-code-input").value = "";
+                alert(`SUCCESS! Account added with &#8358;${codeObj.amount.toLocaleString()} code value.`);
+                closeAppModal();
+            }
+        }
+
+        function processDepositTicketAction(index, resolutionState) {
+            const ticket = globalPendingDeposits[index];
+            
+            if (resolutionState === 'approve') {
+                let recipient = globalDatabaseUsers.find(u => u.phone === ticket.userPhone);
+                if (recipient) {
+                    recipient.balance += ticket.amount;
+                    alert(`Success: Approved &#8358;${ticket.amount.toLocaleString()} for account target ${ticket.userPhone}.`);
+                }
+            } else {
+                alert(`Ticket parameter dismissed. Value rejected.`);
+            }
+
+            globalPendingDeposits.splice(index, 1);
+            saveDepositsToLocalStorage();
+            saveDatabaseToLocalStorage();
+            renderAdminPendingDepositQueue();
+            renderAdminUserManagementConsole();
+        }
+
+        function handleManualDepositSubmit(event) {
+            event.preventDefault();
+            const inputVal = parseFloat(document.getElementById("deposit-amount-input").value);
+            const titleVal = document.getElementById("deposit-sender-name").value.trim();
+
+            if (isNaN(inputVal) || inputVal <= 0 || !titleVal) return;
+
+            const depositTicket = {
+                userPhone: sessionUser.phone,
+                amount: inputVal,
+                senderName: titleVal,
+                timestamp: new Date().toISOString()
+            };
+
+            globalPendingDeposits.push(depositTicket);
+            saveDepositsToLocalStorage();
+            
+            alert("🔒 RECEIPT SUBMITTED: Awaiting system administrator confirmation.");
+            closeAppModal();
+        }
+
+        function adminAdjustBalance() {
+            const phone = document.getElementById("admin-target-phone").value.trim();
+            const delta = parseFloat(document.getElementById("admin-adjust-amount").value);
+
+            if (!phone || isNaN(delta)) {
+                alert("Incorrect runtime parameters passed.");
+                return;
+            }
+
+            let client = globalDatabaseUsers.find(u => u.phone === phone);
+            if (!client) {
+                alert("Target account number not found inside array.");
+                return;
+            }
+
+            client.balance += delta;
+            saveDatabaseToLocalStorage();
+            renderAdminUserManagementConsole();
+
+            alert(`Override forced update successful.`);
+            document.getElementById("admin-target-phone").value = "";
+            document.getElementById("admin-adjust-amount").value = "";
+        }
+
+        function syncPlatformUIFields() {
+            if (!sessionUser) return;
+            const renderingBalance = sessionUser.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            document.getElementById("home-balance-field").innerText = renderingBalance;
+            document.getElementById("profile-balance-field").innerText = renderingBalance;
+            document.getElementById("profile-phone-display").innerText = sessionUser.phone;
+            document.getElementById("profile-code-display").innerText = sessionUser.inviteCode;
+        }
+
+        function navigateToTab(targetViewId, elementClicked) {
+            document.querySelectorAll(".view-section").forEach(view => view.classList.add("hidden"));
+            document.getElementById(targetViewId).classList.remove("hidden");
+            
+            document.querySelectorAll("#main-app-shell button").forEach(btn => btn.classList.remove("bottom-nav-active"));
+            if (elementClicked) elementClicked.classList.add("bottom-nav-active");
+        }
+
+        function openActionModal(mode) {
+            const modal = document.getElementById("app-modal");
+            const depContent = document.getElementById("modal-deposit-content");
+            const witContent = document.getElementById("modal-withdraw-content");
+
+            document.getElementById("deposit-amount-input").value = "";
+            document.getElementById("deposit-sender-name").value = "";
+            document.getElementById("deposit-redeem-code-input").value = "";
+            document.getElementById("withdraw-amount-input").value = "";
+            document.getElementById("withdraw-bank-select").value = "";
+            document.getElementById("withdraw-account-input").value = "";
+            document.getElementById("withdraw-verified-name").innerText = "Awaiting parameters...";
+            document.getElementById("withdraw-verified-name").className = "font-black text-gray-400 italic text-xs";
+            
+            modal.classList.remove("hidden");
+
+            if (mode === "deposit") {
+                document.getElementById("modal-title").innerText = "Deposit Routing Interface";
+                document.getElementById("modal-desc").innerText = "Transfer funds to the processor wallet balance node below.";
+                depContent.classList.remove("hidden");
+                witContent.classList.add("hidden");
+            } else {
+                document.getElementById("modal-title").innerText = "Withdrawal Route Settlement";
+                document.getElementById("modal-desc").innerText = "Input explicit destination parameters to handle cashout flows.";
+                depContent.classList.add("hidden");
+                witContent.classList.remove("hidden");
+            }
+        }
+
+        function closeAppModal() {
+            document.getElementById("app-modal").classList.add("hidden");
+        }
+
+        function runAutoVerificationSequence() {
+            const targetedBank = document.getElementById("withdraw-bank-select").value;
+            const typedAccount = document.getElementById("withdraw-account-input").value.trim();
+            const holderLabel = document.getElementById("withdraw-verified-name");
+
+            if (!targetedBank || typedAccount.length < 10) {
+                holderLabel.innerText = "Awaiting parameters...";
+                holderLabel.className = "font-black text-gray-400 italic text-xs";
+                return;
+            }
+
+            holderLabel.innerText = "🔍 SOLVING ADAPTER ROUTE...";
+            holderLabel.className = "font-bold text-rose-600 animate-pulse text-[10px]";
+
+            setTimeout(() => {
+                if (document.getElementById("withdraw-account-input").value.trim() !== typedAccount) return;
+                holderLabel.innerText = "VERIFIED TARGET PROFILE CONTAINER";
+                holderLabel.className = "font-black text-emerald-600 tracking-tight uppercase text-xs";
+            }, 650);
+        }
+
+        function handleWithdrawalRequest(event) {
+            event.preventDefault();
+            const amt = parseFloat(document.getElementById("withdraw-amount-input").value);
+            const labelStr = document.getElementById("withdraw-verified-name").innerText;
+
+            if (isNaN(amt) || amt <= 0) return;
+
+            if (sessionUser.balance < amt) {
+                alert("Withdrawal bounds exceed current wallet capacity.");
+                return;
+            }
+
+            if(labelStr.includes("Awaiting") || labelStr.includes("SOLVING")) {
+                alert("Please wait for lookup routines query responses.");
+                return;
+            }
+
+            let dbUser = globalDatabaseUsers.find(u => u.phone === sessionUser.phone);
+            if (dbUser) {
+                dbUser.balance -= amt;
+                sessionUser.balance = dbUser.balance;
+                saveDatabaseToLocalStorage();
+                sessionStorage.setItem("sun-x_runtime_token", JSON.stringify(sessionUser));
+                syncPlatformUIFields();
+                alert(`Simulated Debit Complete! Payout sent.`);
+            }
+            closeAppModal();
+        }
+
+        function executeInvestmentOrder(tierName, processingCost) {
+            if (sessionUser.balance < processingCost) {
+                alert(`Insufficient active balances.`);
+                return;
+            }
+            
+            let dbUser = globalDatabaseUsers.find(u => u.phone === sessionUser.phone);
+            if (dbUser) {
+                dbUser.balance -= processingCost;
+                sessionUser.balance = dbUser.balance;
+                saveDatabaseToLocalStorage();
+                sessionStorage.setItem("sun-x_runtime_token", JSON.stringify(sessionUser));
+                syncPlatformUIFields();
+                alert(`Allocated successfully!`);
+            }
+        }
+
+        function copyReferralLinkString() {
+            const linkText = document.getElementById("team-referral-link-string").innerText;
+            navigator.clipboard.writeText(linkText).then(() => {
+                alert("Invitation string copied to device system clipboard.");
+            });
+        }
+
+        function logoutSession() {
+            sessionStorage.removeItem("sun-x_runtime_token");
+            sessionUser = null;
+            
+            document.getElementById("main-app-shell").classList.add("hidden");
+            document.getElementById("view-admin").classList.add("hidden");
+            document.getElementById("view-auth").classList.remove("hidden");
+            
+            switchAuthMode("login");
+            document.getElementById("auth-phone").value = "";
+            document.getElementById("auth-pass").value = "";
+        }
+    </script>
+</body>
+</html>
